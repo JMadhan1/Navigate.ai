@@ -1,8 +1,11 @@
 {
   "nav.home": "హోమ్",
   "nav.skills": "నైపుణ్యాలు",
+  "nav.addSkills": "నైపుణ్యాలు జోడించండి",
   "nav.dashboard": "డ్యాష్‌బోర్డ్",
   "nav.recommendations": "సిఫార్సులు",
+  "nav.getStarted": "ప్రారంభించండి",
+  "nav.howItWorks": "ఎలా పని చేస్తుంది",
   "nav.logout": "లాగౌట్",
   
   "common.loading": "లోడ్ అవుతోంది...",

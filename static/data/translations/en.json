@@ -1,8 +1,11 @@
 {
     "nav.home": "Home",
-    "nav.skills": "Skills", 
+    "nav.skills": "Skills",
+    "nav.addSkills": "Add Skills", 
     "nav.dashboard": "Dashboard",
     "nav.recommendations": "Recommendations",
+    "nav.getStarted": "Get Started",
+    "nav.howItWorks": "How It Works",
     "nav.logout": "Logout",
     
     "common.loading": "Loading...",

@@ -1,8 +1,11 @@
 {
   "nav.home": "முகப்பு",
   "nav.skills": "திறன்கள்",
+  "nav.addSkills": "திறன்கள் சேர்க்க",
   "nav.dashboard": "டாஷ்போர்டு",
   "nav.recommendations": "பரிந்துரைகள்",
+  "nav.getStarted": "தொடங்கு",
+  "nav.howItWorks": "எப்படி வேலை செய்கிறது",
   "nav.logout": "வெளியேறு",
   
   "common.loading": "ஏற்றுகிறது...",

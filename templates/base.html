@@ -95,14 +95,14 @@
 
                 <nav class="nav" role="navigation" aria-label="Main navigation">
                     <div class="nav-links" style="display: flex; gap: var(--space-8); align-items: center;">
-                        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+                        <a href="{{ url_for('index') }}" class="nav-link" data-translate="nav.home">Home</a>
                         {% if 'user_id' in session %}
-                        <a href="{{ url_for('skills_input') }}" class="nav-link">Add Skills</a>
-                        <a href="{{ url_for('recommendations') }}" class="nav-link">Recommendations</a>
-                        <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                        <a href="{{ url_for('skills_input') }}" class="nav-link" data-translate="nav.addSkills">Add Skills</a>
+                        <a href="{{ url_for('recommendations') }}" class="nav-link" data-translate="nav.recommendations">Recommendations</a>
+                        <a href="{{ url_for('dashboard') }}" class="nav-link" data-translate="nav.dashboard">Dashboard</a>
                         {% else %}
-                        <a href="{{ url_for('onboarding') }}" class="nav-link">Get Started</a>
-                        <a href="#how-it-works" class="nav-link">How It Works</a>
+                        <a href="{{ url_for('onboarding') }}" class="nav-link" data-translate="nav.getStarted">Get Started</a>
+                        <a href="#how-it-works" class="nav-link" data-translate="nav.howItWorks">How It Works</a>
                         {% endif %}
                     </div>
 
