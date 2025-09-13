@@ -197,6 +197,26 @@ def get_live_metrics():
             'rural_students_helped': random.randint(1200, 3500),
             'average_confidence_boost': f"+{random.randint(25, 50)}%",
             'active_users_now': random.randint(15, 75),
+            'live_activity': [
+                {'user': 'Priya', 'action': 'Translated farming skills', 'time': '2 mins ago'},
+                {'user': 'Ravi', 'action': 'Found internship match', 'time': '5 mins ago'},
+                {'user': 'Meera', 'action': 'Completed profile', 'time': '10 mins ago'}
+            ],
+            'top_skill_translations': [
+                {'skill': 'Agriculture', 'count': 45},
+                {'skill': 'Handicrafts', 'count': 32},
+                {'skill': 'Animal Care', 'count': 28}
+            ],
+            'success_rate_by_sector': [
+                {'sector': 'Agriculture', 'rate': 85},
+                {'sector': 'Manufacturing', 'rate': 72},
+                {'sector': 'Services', 'rate': 68}
+            ],
+            'user_metrics': {
+                'total_skills': random.randint(5, 15),
+                'matched_internships': random.randint(2, 8),
+                'avg_compatibility': random.randint(65, 95)
+            }
         }
         
         return jsonify({'success': True, 'metrics': metrics})

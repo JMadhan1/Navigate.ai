@@ -10,7 +10,7 @@
     <section class="welcome-section text-center py-5">
         <div class="welcome-content fade-in">
             <div class="logo-large mb-4">
-                🌾
+                <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="NAVIGATE.AI Logo" class="logo-large-image">
             </div>
             <h1 class="welcome-title" data-translate="onboarding.welcome">
                 Welcome to NAVIGATE.AI
@@ -246,6 +246,12 @@
     font-size: 5rem;
     line-height: 1;
     margin-bottom: var(--space-6);
+}
+
+.logo-large-image {
+    height: 6rem;
+    width: auto;
+    object-fit: contain;
 }
 
 .welcome-title {
