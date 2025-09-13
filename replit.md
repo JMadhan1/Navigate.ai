@@ -2,9 +2,9 @@
 
 ## Overview
 
-NAVIGATE.AI is a web application that converts traditional and local skills of rural youth into corporate-friendly language and matches them with relevant PM Internship Scheme opportunities. The platform uses AI-powered translation to bridge the gap between rural talent and corporate opportunities by transforming skills like "मैं खेती करता हूं" into "Agricultural Operations Management."
+NAVIGATE.AI is a web application that converts traditional and local skills of rural youth into corporate-friendly language and matches them with relevant PM Internship Scheme recommendations. The platform uses AI-powered translation to bridge the gap between rural talent and corporate recommendations by transforming skills like "मैं खेती करता हूं" into "Agricultural Operations Management."
 
-The application features multi-language support (English, Hindi, Telugu, Tamil), voice-to-text capabilities, and an intelligent matching system that connects users with internship opportunities based on their translated skills.
+The application features multi-language support (English, Hindi, Telugu, Tamil), voice-to-text capabilities, and an intelligent matching system that connects users with internship recommendations based on their translated skills.
 
 ## User Preferences
 
@@ -79,6 +79,6 @@ Preferred communication style: Simple, everyday language.
 - **Geolocation API**: Location-based internship filtering
 
 ### Data Sources
-- **Internship Database**: JSON-based sample data for PM Internship Scheme opportunities
+- **Internship Database**: JSON-based sample data for PM Internship Scheme recommendations
 - **Skill Categories**: Predefined skill mapping for multiple languages
 - **Language Translations**: JSON-based translation files for UI localization

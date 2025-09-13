@@ -102,7 +102,7 @@ class LanguageHandler {
                 
                 // Onboarding
                 'onboarding.welcome': 'Welcome to NAVIGATE.AI',
-                'onboarding.subtitle': 'Transform your traditional skills into professional opportunities',
+                'onboarding.subtitle': 'Transform your traditional skills into professional recommendations',
                 'onboarding.getStarted': 'Get Started',
                 'onboarding.selectLanguage': 'Select your preferred language',
                 'onboarding.voiceTest': 'Test your voice recording',
@@ -178,7 +178,7 @@ class LanguageHandler {
                 
                 // Footer
                 'footer.poweredBy': 'Powered by NAVIGATE.AI',
-                'footer.helpingRural': 'Helping rural youth connect with opportunities',
+                'footer.helpingRural': 'Helping rural youth connect with recommendations',
                 'footer.version': 'Version 1.0'
             },
             
