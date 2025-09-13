@@ -29,6 +29,9 @@
                     <button class="btn btn-accent" onclick="toggleAIMentor()" style="background: var(--info); border-color: var(--info); color: var(--white);">
                         🤖 AI Mentor
                     </button>
+                    <button class="btn btn-secondary" onclick="closeToggleSections()" style="background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.3); color: var(--white); display: none;" id="close-sections-btn">
+                        ❌ Close
+                    </button>
                     <button class="btn btn-primary" onclick="sendAllRecommendations()" style="background: var(--primary-blue); border-color: var(--primary-blue); color: var(--white);">
                         📱 Send via WhatsApp
                     </button>
@@ -1129,52 +1132,87 @@ function sendAllRecommendations() {
     window.open(whatsappUrl, '_blank');
 }
 
-// New feature toggle functions
-function toggleMapView() {
-    const mapSection = document.getElementById('map-view-section');
-    const isVisible = mapSection.style.display !== 'none';
+// New feature toggle functions - Only show one section at a time
+function hideAllToggleSections() {
+    const sections = [
+        'map-view-section',
+        'skill-gap-section', 
+        'career-roadmap-section',
+        'ai-mentor-section'
+    ];
     
-    if (isVisible) {
-        mapSection.style.display = 'none';
-    } else {
-        mapSection.style.display = 'block';
-        loadMapView();
+    sections.forEach(sectionId => {
+        const section = document.getElementById(sectionId);
+        if (section) {
+            section.style.display = 'none';
+        }
+    });
+}
+
+function closeToggleSections() {
+    hideAllToggleSections();
+    hideCloseButton();
+    // Scroll back to recommendations
+    document.getElementById('recommendations-list').scrollIntoView({ 
+        behavior: 'smooth' 
+    });
+}
+
+function showCloseButton() {
+    const closeBtn = document.getElementById('close-sections-btn');
+    if (closeBtn) {
+        closeBtn.style.display = 'inline-block';
     }
+}
+
+function hideCloseButton() {
+    const closeBtn = document.getElementById('close-sections-btn');
+    if (closeBtn) {
+        closeBtn.style.display = 'none';
+    }
+}
+
+function toggleMapView() {
+    hideAllToggleSections();
+    const mapSection = document.getElementById('map-view-section');
+    mapSection.style.display = 'block';
+    showCloseButton();
+    loadMapView();
+    
+    // Scroll to the section
+    mapSection.scrollIntoView({ behavior: 'smooth' });
 }
 
 function toggleSkillGaps() {
+    hideAllToggleSections();
     const gapSection = document.getElementById('skill-gap-section');
-    const isVisible = gapSection.style.display !== 'none';
+    gapSection.style.display = 'block';
+    showCloseButton();
+    loadSkillGaps();
     
-    if (isVisible) {
-        gapSection.style.display = 'none';
-    } else {
-        gapSection.style.display = 'block';
-        loadSkillGaps();
-    }
+    // Scroll to the section
+    gapSection.scrollIntoView({ behavior: 'smooth' });
 }
 
 function toggleCareerRoadmap() {
+    hideAllToggleSections();
     const roadmapSection = document.getElementById('career-roadmap-section');
-    const isVisible = roadmapSection.style.display !== 'none';
+    roadmapSection.style.display = 'block';
+    showCloseButton();
+    loadCareerRoadmap();
     
-    if (isVisible) {
-        roadmapSection.style.display = 'none';
-    } else {
-        roadmapSection.style.display = 'block';
-        loadCareerRoadmap();
-    }
+    // Scroll to the section
+    roadmapSection.scrollIntoView({ behavior: 'smooth' });
 }
 
 function toggleAIMentor() {
+    hideAllToggleSections();
     const mentorSection = document.getElementById('ai-mentor-section');
-    const isVisible = mentorSection.style.display !== 'none';
+    mentorSection.style.display = 'block';
+    showCloseButton();
     
-    if (isVisible) {
-        mentorSection.style.display = 'none';
-    } else {
-        mentorSection.style.display = 'block';
-    }
+    // Scroll to the section
+    mentorSection.scrollIntoView({ behavior: 'smooth' });
 }
 
 function loadMapView() {
