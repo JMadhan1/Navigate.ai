@@ -934,80 +934,76 @@ function updateSummaryStats(recommendations) {
 function applyFilters() {
     const locationFilter = document.getElementById('location-filter').value;
     const categoryFilter = document.getElementById('category-filter').value;
-    const compatibilityFilter = parseFloat(document.getElementById('compatibility-filter').value);
+    const compatibilityFilter = document.getElementById('compatibility-filter').value;
 
     console.log('Applying filters:', { locationFilter, categoryFilter, compatibilityFilter });
 
-    let filteredRecommendations = [...currentRecommendations];
-
-    // Apply location filter
-    if (locationFilter) {
-        filteredRecommendations = filteredRecommendations.filter(rec => {
-            const recLocation = (rec.location || '').toLowerCase();
-            const filterLocation = locationFilter.toLowerCase();
-            const matches = recLocation.includes(filterLocation);
-            console.log(`Location filter - ${recLocation} includes ${filterLocation}: ${matches}`);
-            return matches;
-        });
-    }
-
-    // Apply category filter - check both title and matched skills
-    if (categoryFilter) {
-        filteredRecommendations = filteredRecommendations.filter(rec => {
-            // Check if category matches the internship title
-            const titleMatch = (rec.title || '').toLowerCase().includes(categoryFilter.toLowerCase());
-            
-            // Check if category matches any of the matched skills
-            const skillMatch = rec.matched_skills && rec.matched_skills.some(skill => 
-                (skill.translated_skill || '').toLowerCase().includes(categoryFilter.toLowerCase())
-            );
-
-            // Check if category matches the internship category (if available)
-            const categoryMatch = (rec.category || '').toLowerCase().includes(categoryFilter.toLowerCase());
-
-            const matches = titleMatch || skillMatch || categoryMatch;
-            console.log(`Category filter - ${rec.title} matches ${categoryFilter}: ${matches}`);
-            return matches;
-        });
-    }
-
-    // Apply compatibility filter
-    if (compatibilityFilter > 0) {
-        filteredRecommendations = filteredRecommendations.filter(rec => {
-            const matches = rec.compatibility_score >= compatibilityFilter;
-            console.log(`Compatibility filter - ${rec.compatibility_score} >= ${compatibilityFilter}: ${matches}`);
-            return matches;
-        });
-    }
-
-    console.log(`Filtered results: ${filteredRecommendations.length} out of ${currentRecommendations.length}`);
-
-    // Show filter status if any filters are applied
-    const hasFilters = locationFilter || categoryFilter || compatibilityFilter > 0;
-    const statusSection = document.getElementById('filter-status');
-    const statusText = document.getElementById('filter-status-text');
+    // Build URL with filter parameters
+    let filterUrl = '/api/matches?';
+    const filterParams = [];
     
-    if (hasFilters) {
-        let filterText = 'Filters applied: ';
-        const activeFilters = [];
-        
-        if (locationFilter) activeFilters.push(`Location: ${locationFilter}`);
-        if (categoryFilter) activeFilters.push(`Category: ${categoryFilter}`);
-        if (compatibilityFilter > 0) activeFilters.push(`Min Compatibility: ${compatibilityFilter}%`);
-        
-        filterText += activeFilters.join(', ');
-        statusText.textContent = filterText;
-        statusSection.style.display = 'block';
+    if (locationFilter) {
+        filterParams.push(`location=${encodeURIComponent(locationFilter)}`);
+    }
+    if (categoryFilter) {
+        filterParams.push(`category=${encodeURIComponent(categoryFilter)}`);
+    }
+    if (compatibilityFilter && compatibilityFilter > 0) {
+        filterParams.push(`min_compatibility=${compatibilityFilter}`);
+    }
+    
+    if (filterParams.length > 0) {
+        filterUrl += filterParams.join('&');
     } else {
-        statusSection.style.display = 'none';
+        filterUrl = '/api/matches';
     }
 
-    // Reset to first page
-    currentPage = 1;
+    // Show loading state
+    showLoadingState();
 
-    // Render filtered results
-    renderRecommendations(filteredRecommendations);
-    updateSummaryStats(filteredRecommendations);
+    // Fetch filtered results from API
+    fetch(filterUrl)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentRecommendations = data.matches;
+                
+                // Show filter status if any filters are applied
+                const hasFilters = locationFilter || categoryFilter || (compatibilityFilter && compatibilityFilter > 0);
+                const statusSection = document.getElementById('filter-status');
+                const statusText = document.getElementById('filter-status-text');
+                
+                if (hasFilters) {
+                    let filterText = 'Filters applied: ';
+                    const activeFilters = [];
+                    
+                    if (locationFilter) activeFilters.push(`Location: ${locationFilter}`);
+                    if (categoryFilter) activeFilters.push(`Category: ${categoryFilter}`);
+                    if (compatibilityFilter > 0) activeFilters.push(`Min Compatibility: ${compatibilityFilter}%`);
+                    
+                    filterText += activeFilters.join(', ');
+                    statusText.textContent = filterText + ` (${data.matches.length} results)`;
+                    statusSection.style.display = 'block';
+                } else {
+                    statusSection.style.display = 'none';
+                }
+
+                // Reset to first page
+                currentPage = 1;
+
+                // Render filtered results
+                renderRecommendations(currentRecommendations);
+                updateSummaryStats(currentRecommendations);
+                
+                console.log(`Applied filters successfully: ${data.matches.length} results found`);
+            } else {
+                renderEmptyState('Failed to apply filters: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error applying filters:', error);
+            renderEmptyState('Unable to apply filters. Please try again.');
+        });
 }
 
 function clearFilters() {
@@ -1218,26 +1214,117 @@ function toggleAIMentor() {
 function loadMapView() {
     const mapContainer = document.getElementById('map-internships');
     
-    // Simulate map with internship markers
-    if (currentRecommendations.length > 0) {
-        mapContainer.innerHTML = currentRecommendations.slice(0, 6).map(rec => `
-            <div style="background: var(--white); border: 1px solid var(--gray-300); border-radius: var(--radius-md); padding: var(--space-3); box-shadow: var(--shadow-sm);">
-                <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
-                    <span style="font-size: 1.5rem;">📍</span>
-                    <div>
-                        <strong>${rec.title}</strong><br>
-                        <small>${rec.location}</small>
+    // Get selected location from filter
+    const locationFilter = document.getElementById('location-filter').value;
+    
+    if (locationFilter) {
+        // Load internships for specific location
+        fetch(`/api/matches?location=${encodeURIComponent(locationFilter)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.matches.length > 0) {
+                    const locationInternships = data.matches.slice(0, 8);
+                    mapContainer.innerHTML = `
+                        <div style="margin-bottom: var(--space-4); text-align: center;">
+                            <h4 style="color: var(--primary-blue); margin-bottom: var(--space-2);">
+                                📍 Internships in ${locationFilter}
+                            </h4>
+                            <p style="color: var(--gray-600); font-size: 0.875rem;">
+                                Found ${data.matches.length} opportunities in this location
+                            </p>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-3);">
+                            ${locationInternships.map(rec => `
+                                <div style="background: var(--white); border: 1px solid var(--gray-300); border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow-sm); transition: transform 0.2s ease;">
+                                    <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3);">
+                                        <span style="font-size: 1.5rem;">📍</span>
+                                        <div style="flex: 1;">
+                                            <strong style="color: var(--primary-blue); font-size: 1rem;">${rec.title}</strong><br>
+                                            <small style="color: var(--gray-600);">${rec.company}</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="background: var(--gray-50); border-radius: var(--radius); padding: var(--space-2); margin-bottom: var(--space-3);">
+                                        <div style="font-size: 0.875rem; color: var(--gray-600); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2);">
+                                            <div>💰 ₹${rec.stipend}/month</div>
+                                            <div>⏰ ${rec.duration_months} months</div>
+                                            <div>🎯 ${rec.compatibility_score}% match</div>
+                                            <div>📂 ${rec.category}</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="display: flex; gap: var(--space-2);">
+                                        <button class="btn btn-sm btn-primary" onclick="applyToInternship(${rec.internship_id})" style="flex: 1; font-size: 0.875rem;">
+                                            📝 Apply Now
+                                        </button>
+                                        <button class="btn btn-sm btn-secondary" onclick="viewInternshipDetails(${rec.internship_id})" style="font-size: 0.875rem;">
+                                            👁️
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    mapContainer.innerHTML = `
+                        <div style="text-align: center; padding: var(--space-8);">
+                            <div style="font-size: 3rem; margin-bottom: var(--space-3); opacity: 0.5;">🗺️</div>
+                            <h4 style="margin-bottom: var(--space-2);">No internships found in ${locationFilter}</h4>
+                            <p style="color: var(--gray-600);">Try selecting a different location or clear the location filter.</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error loading map view:', error);
+                mapContainer.innerHTML = `
+                    <div style="text-align: center; padding: var(--space-8);">
+                        <div style="font-size: 3rem; margin-bottom: var(--space-3);">⚠️</div>
+                        <h4 style="margin-bottom: var(--space-2);">Error loading map</h4>
+                        <p style="color: var(--gray-600);">Please try again later.</p>
                     </div>
-                </div>
-                <div style="font-size: 0.875rem; color: var(--gray-600);">
-                    Distance: ${Math.floor(Math.random() * 50) + 5} km<br>
-                    Compatibility: ${rec.compatibility_score}%
-                </div>
-                <button class="btn btn-sm btn-primary" onclick="applyToInternship(${rec.internship_id})" style="margin-top: var(--space-2); width: 100%;">
-                    Apply Now
-                </button>
+                `;
+            });
+    } else if (currentRecommendations.length > 0) {
+        // Show current recommendations if no specific location selected
+        mapContainer.innerHTML = `
+            <div style="margin-bottom: var(--space-4); text-align: center;">
+                <h4 style="color: var(--primary-blue); margin-bottom: var(--space-2);">
+                    🗺️ Your Recommended Internships
+                </h4>
+                <p style="color: var(--gray-600); font-size: 0.875rem;">
+                    Select a specific location from the filter above to see location-specific opportunities
+                </p>
             </div>
-        `).join('');
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-3);">
+                ${currentRecommendations.slice(0, 6).map(rec => `
+                    <div style="background: var(--white); border: 1px solid var(--gray-300); border-radius: var(--radius-md); padding: var(--space-3); box-shadow: var(--shadow-sm);">
+                        <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+                            <span style="font-size: 1.5rem;">📍</span>
+                            <div>
+                                <strong>${rec.title}</strong><br>
+                                <small>${rec.location}</small>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.875rem; color: var(--gray-600);">
+                            Compatibility: ${rec.compatibility_score}%<br>
+                            Category: ${rec.category}
+                        </div>
+                        <button class="btn btn-sm btn-primary" onclick="applyToInternship(${rec.internship_id})" style="margin-top: var(--space-2); width: 100%;">
+                            Apply Now
+                        </button>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    } else {
+        mapContainer.innerHTML = `
+            <div style="text-align: center; padding: var(--space-8);">
+                <div style="font-size: 3rem; margin-bottom: var(--space-3);">🗺️</div>
+                <h4 style="margin-bottom: var(--space-2);">No internships to display</h4>
+                <p style="color: var(--gray-600);">Please select filters to see available internships.</p>
+            </div>
+        `;
     }
 }
 

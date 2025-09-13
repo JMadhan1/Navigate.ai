@@ -17,63 +17,63 @@ def api_health():
 @api_bp.route('/matches', methods=['GET'])
 def get_matches():
     if 'user_id' not in session:
-        return jsonify({'success': False, 'message': 'Not authenticated'})
-    
-    try:
+        # For demo purposes, allow unauthenticated users to see sample data
+        user_skills = []
+        user = None
+    else:
         from models import User
-        
         # Get user profile and skills
         user = User.query.get(session['user_id'])
         user_skills = UserSkill.query.filter_by(user_id=session['user_id']).all()
+    
+    try:
+        # Get filter parameters from request
+        filters = {}
+        if request.args.get('location'):
+            filters['location'] = request.args.get('location')
+        if request.args.get('category'):
+            filters['category'] = request.args.get('category')
+        if request.args.get('min_compatibility'):
+            filters['min_compatibility'] = request.args.get('min_compatibility')
         
-        if not user_skills:
-            return jsonify({
-                'success': True, 
-                'matches': [],
-                'skill_gaps': [],
-                'message': 'No skills recorded yet'
-            })
-        
-        # Find matching internships with user profile consideration
-        matches = find_matches(user_skills, user_profile=user)
+        # Find matching internships with filters
+        matches = find_matches(user_skills, user_profile=user, limit=50, filters=filters)
         
         # Analyze skill gaps and suggest learning resources
-        skill_gaps = analyze_skill_gaps(user_skills, matches)
+        skill_gaps = analyze_skill_gaps(user_skills, matches) if user_skills else []
         
-        # Add category and stipend information to matches
-        for match in matches:
-            internship = Internship.query.get(match['internship_id'])
-            if internship:
-                match['category'] = getattr(internship, 'category', None) or 'General'
-                match['stipend'] = internship.stipend
-
-            existing_match = SkillMatch.query.filter_by(
-                user_id=session['user_id'],
-                internship_id=match['internship_id']
-            ).first()
-            
-            if existing_match:
-                existing_match.compatibility_score = match['compatibility_score']
-                existing_match.matched_skills = json.dumps(match['matched_skills'])
-            else:
-                skill_match = SkillMatch(
+        # Save matches to database if user is authenticated
+        if 'user_id' in session:
+            for match in matches:
+                existing_match = SkillMatch.query.filter_by(
                     user_id=session['user_id'],
-                    internship_id=match['internship_id'],
-                    compatibility_score=match['compatibility_score'],
-                    matched_skills=json.dumps(match['matched_skills'])
-                )
-                db.session.add(skill_match)
-        
-        db.session.commit()
+                    internship_id=match['internship_id']
+                ).first()
+                
+                if existing_match:
+                    existing_match.compatibility_score = match['compatibility_score']
+                    existing_match.matched_skills = json.dumps(match['matched_skills'])
+                else:
+                    skill_match = SkillMatch(
+                        user_id=session['user_id'],
+                        internship_id=match['internship_id'],
+                        compatibility_score=match['compatibility_score'],
+                        matched_skills=json.dumps(match['matched_skills'])
+                    )
+                    db.session.add(skill_match)
+            
+            db.session.commit()
         
         return jsonify({
             'success': True, 
             'matches': matches,
-            'skill_gaps': skill_gaps
+            'skill_gaps': skill_gaps,
+            'total_count': len(matches)
         })
         
     except Exception as e:
-        db.session.rollback()
+        if 'user_id' in session:
+            db.session.rollback()
         return jsonify({'success': False, 'message': str(e)})
 
 @api_bp.route('/analytics', methods=['GET'])
