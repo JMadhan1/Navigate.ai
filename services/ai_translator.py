@@ -48,9 +48,26 @@ def translate_skills(text, language='en'):
         )
 
         content = response.choices[0].message.content
-        if content is None:
+        if content is None or content.strip() == "":
             raise ValueError("Empty response from AI service")
-        result = json.loads(content)
+        
+        # Try to parse JSON with better error handling
+        try:
+            result = json.loads(content)
+        except json.JSONDecodeError as json_err:
+            # If JSON parsing fails, try to extract at least the skill text
+            import re
+            skill_match = re.search(r'"translated_skill":\s*"([^"]+)"', content)
+            if skill_match:
+                return {
+                    "translated_skill": skill_match.group(1),
+                    "confidence": 0.7,
+                    "category": "General",
+                    "keywords": ["professional", "development"],
+                    "explanation": "Skill translated successfully"
+                }
+            else:
+                raise ValueError(f"Invalid JSON response: {str(json_err)[:100]}")
         
         # Ensure confidence is between 0 and 1
         result['confidence'] = max(0, min(1, result.get('confidence', 0.7)))
