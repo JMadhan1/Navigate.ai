@@ -104,13 +104,26 @@
                             </select>
                         </div>
 
-                        <div style="display: flex; align-items: end;">
-                            <button class="btn btn-primary" onclick="applyFilters()" style="width: 100%; background: var(--success); border-color: var(--success);">
+                        <div style="display: flex; align-items: end; gap: var(--space-2);">
+                            <button class="btn btn-primary" onclick="applyFilters()" style="flex: 1; background: var(--success); border-color: var(--success);">
                                 🔍 Apply Filters
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearFilters()" style="background: var(--gray-500); border-color: var(--gray-500); color: var(--white);">
+                                🔄 Clear
                             </button>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Status -->
+    <section class="filter-status-section" style="padding: var(--space-4) 0; background: var(--info-light); display: none;" id="filter-status">
+        <div class="container">
+            <div class="alert" style="background: var(--info); color: var(--white); border: none; margin: 0;">
+                <span id="filter-status-text">Filters applied</span>
+                <button onclick="clearFilters()" style="background: none; border: none; color: var(--white); font-size: 1.2rem; float: right; cursor: pointer;">×</button>
             </div>
         </div>
     </section>
@@ -831,29 +844,70 @@ function applyFilters() {
     const categoryFilter = document.getElementById('category-filter').value;
     const compatibilityFilter = parseFloat(document.getElementById('compatibility-filter').value);
 
+    console.log('Applying filters:', { locationFilter, categoryFilter, compatibilityFilter });
+
     let filteredRecommendations = [...currentRecommendations];
 
     // Apply location filter
     if (locationFilter) {
-        filteredRecommendations = filteredRecommendations.filter(rec => 
-            rec.location.toLowerCase().includes(locationFilter.toLowerCase())
-        );
+        filteredRecommendations = filteredRecommendations.filter(rec => {
+            const recLocation = (rec.location || '').toLowerCase();
+            const filterLocation = locationFilter.toLowerCase();
+            const matches = recLocation.includes(filterLocation);
+            console.log(`Location filter - ${recLocation} includes ${filterLocation}: ${matches}`);
+            return matches;
+        });
     }
 
-    // Apply category filter
+    // Apply category filter - check both title and matched skills
     if (categoryFilter) {
-        filteredRecommendations = filteredRecommendations.filter(rec => 
-            rec.matched_skills.some(skill => 
-                skill.translated_skill.toLowerCase().includes(categoryFilter.toLowerCase())
-            )
-        );
+        filteredRecommendations = filteredRecommendations.filter(rec => {
+            // Check if category matches the internship title
+            const titleMatch = (rec.title || '').toLowerCase().includes(categoryFilter.toLowerCase());
+            
+            // Check if category matches any of the matched skills
+            const skillMatch = rec.matched_skills && rec.matched_skills.some(skill => 
+                (skill.translated_skill || '').toLowerCase().includes(categoryFilter.toLowerCase())
+            );
+
+            // Check if category matches the internship category (if available)
+            const categoryMatch = (rec.category || '').toLowerCase().includes(categoryFilter.toLowerCase());
+
+            const matches = titleMatch || skillMatch || categoryMatch;
+            console.log(`Category filter - ${rec.title} matches ${categoryFilter}: ${matches}`);
+            return matches;
+        });
     }
 
     // Apply compatibility filter
     if (compatibilityFilter > 0) {
-        filteredRecommendations = filteredRecommendations.filter(rec => 
-            rec.compatibility_score >= compatibilityFilter
-        );
+        filteredRecommendations = filteredRecommendations.filter(rec => {
+            const matches = rec.compatibility_score >= compatibilityFilter;
+            console.log(`Compatibility filter - ${rec.compatibility_score} >= ${compatibilityFilter}: ${matches}`);
+            return matches;
+        });
+    }
+
+    console.log(`Filtered results: ${filteredRecommendations.length} out of ${currentRecommendations.length}`);
+
+    // Show filter status if any filters are applied
+    const hasFilters = locationFilter || categoryFilter || compatibilityFilter > 0;
+    const statusSection = document.getElementById('filter-status');
+    const statusText = document.getElementById('filter-status-text');
+    
+    if (hasFilters) {
+        let filterText = 'Filters applied: ';
+        const activeFilters = [];
+        
+        if (locationFilter) activeFilters.push(`Location: ${locationFilter}`);
+        if (categoryFilter) activeFilters.push(`Category: ${categoryFilter}`);
+        if (compatibilityFilter > 0) activeFilters.push(`Min Compatibility: ${compatibilityFilter}%`);
+        
+        filterText += activeFilters.join(', ');
+        statusText.textContent = filterText;
+        statusSection.style.display = 'block';
+    } else {
+        statusSection.style.display = 'none';
     }
 
     // Reset to first page
@@ -868,6 +922,9 @@ function clearFilters() {
     document.getElementById('location-filter').value = '';
     document.getElementById('category-filter').value = '';
     document.getElementById('compatibility-filter').value = '0';
+
+    // Hide filter status
+    document.getElementById('filter-status').style.display = 'none';
 
     currentPage = 1;
     renderRecommendations(currentRecommendations);

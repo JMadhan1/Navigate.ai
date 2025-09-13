@@ -147,6 +147,8 @@ def find_matches(user_skills, user_profile=None, limit=20):
                 'description': internship.description,
                 'location': internship.location,
                 'duration_months': internship.duration_months,
+                'category': internship.category,
+                'stipend': internship.stipend,
                 'compatibility_score': final_compatibility,
                 'matched_skills': matched_skills
             })

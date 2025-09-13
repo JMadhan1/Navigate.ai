@@ -36,8 +36,13 @@ def get_matches():
         # Find matching internships with user profile consideration
         matches = find_matches(user_skills, user_profile=user)
         
-        # Save match results to database
+        # Add category and stipend information to matches
         for match in matches:
+            internship = Internship.query.get(match['internship_id'])
+            if internship:
+                match['category'] = internship.category
+                match['stipend'] = internship.stipend
+
             existing_match = SkillMatch.query.filter_by(
                 user_id=session['user_id'],
                 internship_id=match['internship_id']
