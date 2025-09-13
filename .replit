@@ -38,6 +38,10 @@ externalPort = 80
 localPort = 37251
 externalPort = 3000
 
+[[ports]]
+localPort = 45935
+externalPort = 3001
+
 [deployment]
 deploymentTarget = "autoscale"
 run = ["gunicorn", "--bind=0.0.0.0:5000", "--timeout=60", "--workers=2", "main:app"]
