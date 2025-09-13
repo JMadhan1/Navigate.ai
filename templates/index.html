@@ -18,19 +18,19 @@
 <section class="hero-section" style="background: linear-gradient(135deg, var(--primary-blue) 0%, var(--info) 50%, var(--info-light) 100%); color: #fff;">
     <div class="container">
         <div class="hero-content" style="max-width: 900px; margin: 0 auto; padding: 4rem 1rem; text-align: center;">
-            <h1 class="hero-title" style="font-size: 3.5rem; font-weight: 800; line-height: 1.1; color: #fff; margin-bottom: 1.5rem;">
+            <h1 class="hero-title" style="font-size: 3.5rem; font-weight: 800; line-height: 1.1; color: #fff; margin-bottom: 1.5rem;" data-translate="hero.title">
                 Transform Your Traditional Skills Into <span class="highlight" style="color: var(--warning);">Professional Recommendations</span>
             </h1>
-            <p class="hero-subtitle" style="font-size: 1.4rem; color: rgba(255,255,255,0.92); margin-bottom: 2rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+            <p class="hero-subtitle" style="font-size: 1.4rem; color: rgba(255,255,255,0.92); margin-bottom: 2rem; max-width: 800px; margin-left: auto; margin-right: auto;" data-translate="hero.subtitle">
                 Bridge the gap between your valuable experience and modern career recommendations with AI-powered skill translation
             </p>
             <div class="hero-actions" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
                 {% if 'user_id' in session %}
-                <a href="{{ url_for('skills_input') }}" class="btn btn-primary btn-lg" style="background: var(--success); border: none; padding: 1.2rem 2.5rem; font-size: 1.2rem;">Add Your Skills</a>
-                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-lg" style="background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.3); color: var(--white); padding: 1.2rem 2.5rem; font-size: 1.2rem;">View Dashboard</a>
+                <a href="{{ url_for('skills_input') }}" class="btn btn-primary btn-lg" style="background: var(--success); border: none; padding: 1.2rem 2.5rem; font-size: 1.2rem;" data-translate="hero.addSkills">Add Your Skills</a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-lg" style="background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.3); color: var(--white); padding: 1.2rem 2.5rem; font-size: 1.2rem;" data-translate="hero.viewDashboard">View Dashboard</a>
                 {% else %}
-                <a href="{{ url_for('onboarding') }}" class="btn btn-primary btn-lg" style="background: var(--success); border: none; padding: 1.2rem 2.5rem; font-size: 1.2rem;">Start Your Journey Today</a>
-                <a href="#how-it-works" class="btn btn-secondary btn-lg" style="background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.3); color: var(--white); padding: 1.2rem 2.5rem; font-size: 1.2rem;">Learn How It Works</a>
+                <a href="{{ url_for('onboarding') }}" class="btn btn-primary btn-lg" style="background: var(--success); border: none; padding: 1.2rem 2.5rem; font-size: 1.2rem;" data-translate="hero.startJourney">Start Your Journey Today</a>
+                <a href="#how-it-works" class="btn btn-secondary btn-lg" style="background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.3); color: var(--white); padding: 1.2rem 2.5rem; font-size: 1.2rem;" data-translate="hero.learnHow">Learn How It Works</a>
                 {% endif %}
             </div>
         </div>

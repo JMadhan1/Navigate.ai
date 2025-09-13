@@ -100,6 +100,13 @@
     "alert.whatsappSent": "Recommendations sent to your WhatsApp!",
     "alert.applicationSubmitted": "Application submitted successfully!",
     
+    "hero.title": "Transform Your Traditional Skills Into Professional Recommendations",
+    "hero.subtitle": "Bridge the gap between your valuable experience and modern career recommendations with AI-powered skill translation",
+    "hero.addSkills": "Add Your Skills",
+    "hero.viewDashboard": "View Dashboard",
+    "hero.startJourney": "Start Your Journey Today",
+    "hero.learnHow": "Learn How It Works",
+    
     "footer.poweredBy": "Powered by NAVIGATE.AI",
     "footer.helpingRural": "Helping rural youth connect with recommendations",
     "footer.version": "Version 1.0"
