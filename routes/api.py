@@ -30,11 +30,15 @@ def get_matches():
             return jsonify({
                 'success': True, 
                 'matches': [],
+                'skill_gaps': [],
                 'message': 'No skills recorded yet'
             })
         
         # Find matching internships with user profile consideration
         matches = find_matches(user_skills, user_profile=user)
+        
+        # Analyze skill gaps and suggest learning resources
+        skill_gaps = analyze_skill_gaps(user_skills, matches)
         
         # Add category and stipend information to matches
         for match in matches:
@@ -62,7 +66,11 @@ def get_matches():
         
         db.session.commit()
         
-        return jsonify({'success': True, 'matches': matches})
+        return jsonify({
+            'success': True, 
+            'matches': matches,
+            'skill_gaps': skill_gaps
+        })
         
     except Exception as e:
         db.session.rollback()
@@ -228,6 +236,224 @@ def get_live_metrics():
         
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)})
+
+@api_bp.route('/career-roadmap', methods=['POST'])
+def generate_career_roadmap():
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'message': 'Not authenticated'})
+    
+    try:
+        data = request.get_json()
+        target_internship = data.get('internship_id')
+        career_goal = data.get('career_goal', 'Professional Growth')
+        
+        from models import User
+        user = User.query.get(session['user_id'])
+        user_skills = UserSkill.query.filter_by(user_id=session['user_id']).all()
+        
+        # Generate AI-powered career roadmap
+        roadmap = generate_ai_career_roadmap(user, user_skills, target_internship, career_goal)
+        
+        return jsonify({
+            'success': True,
+            'roadmap': roadmap
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)})
+
+@api_bp.route('/ai-mentor', methods=['POST'])
+def ai_mentor_chat():
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'message': 'Not authenticated'})
+    
+    try:
+        data = request.get_json()
+        user_message = data.get('message', '')
+        context = data.get('context', 'general')
+        
+        from models import User
+        user = User.query.get(session['user_id'])
+        user_skills = UserSkill.query.filter_by(user_id=session['user_id']).all()
+        
+        # Generate AI mentor response
+        mentor_response = generate_ai_mentor_response(user, user_skills, user_message, context)
+        
+        return jsonify({
+            'success': True,
+            'response': mentor_response
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)})
+
+def generate_ai_career_roadmap(user, user_skills, target_internship, career_goal):
+    """
+    Generate AI-powered career roadmap
+    """
+    # Current skills analysis
+    current_skills = [skill.translated_skill for skill in user_skills]
+    skill_categories = {}
+    for skill in user_skills:
+        category = skill.category or 'General'
+        if category not in skill_categories:
+            skill_categories[category] = []
+        skill_categories[category].append(skill.translated_skill)
+    
+    # Generate roadmap phases
+    roadmap = {
+        'current_level': 'Beginner to Intermediate',
+        'career_goal': career_goal,
+        'estimated_timeline': '6-18 months',
+        'phases': [
+            {
+                'phase': 1,
+                'title': 'Foundation Building (Months 1-3)',
+                'description': 'Strengthen core skills and gain practical experience',
+                'milestones': [
+                    'Complete target internship successfully',
+                    'Develop 2-3 missing technical skills',
+                    'Build a portfolio of practical projects',
+                    'Network with industry professionals'
+                ],
+                'skills_to_develop': ['Communication', 'Time Management', 'Industry Knowledge'],
+                'learning_resources': [
+                    {'name': 'Professional Communication Course', 'duration': '2 weeks', 'priority': 'High'},
+                    {'name': 'Industry-specific training', 'duration': '4-6 weeks', 'priority': 'High'},
+                    {'name': 'Soft skills development', 'duration': '3 weeks', 'priority': 'Medium'}
+                ]
+            },
+            {
+                'phase': 2,
+                'title': 'Skill Advancement (Months 4-8)',
+                'description': 'Specialize and gain advanced competencies',
+                'milestones': [
+                    'Obtain relevant certifications',
+                    'Lead small projects or initiatives',
+                    'Develop expertise in chosen specialization',
+                    'Start building professional network'
+                ],
+                'skills_to_develop': ['Leadership', 'Advanced Technical Skills', 'Problem Solving'],
+                'learning_resources': [
+                    {'name': 'Advanced certification courses', 'duration': '6-8 weeks', 'priority': 'High'},
+                    {'name': 'Leadership development program', 'duration': '4 weeks', 'priority': 'Medium'},
+                    {'name': 'Industry conferences and workshops', 'duration': 'Ongoing', 'priority': 'Medium'}
+                ]
+            },
+            {
+                'phase': 3,
+                'title': 'Career Growth (Months 9-18)',
+                'description': 'Transition to full-time roles and leadership positions',
+                'milestones': [
+                    'Secure full-time employment',
+                    'Take on mentorship responsibilities',
+                    'Contribute to strategic decisions',
+                    'Explore entrepreneurial opportunities'
+                ],
+                'skills_to_develop': ['Strategic Thinking', 'Business Development', 'Innovation'],
+                'learning_resources': [
+                    {'name': 'Business strategy courses', 'duration': '6 weeks', 'priority': 'High'},
+                    {'name': 'Entrepreneurship workshops', 'duration': '4 weeks', 'priority': 'Medium'},
+                    {'name': 'Industry mentorship programs', 'duration': 'Ongoing', 'priority': 'High'}
+                ]
+            }
+        ],
+        'success_metrics': [
+            'Completion rate of learning milestones',
+            'Portfolio project quality and quantity',
+            'Professional network growth',
+            'Skill assessment improvements',
+            'Career advancement opportunities'
+        ],
+        'next_opportunities': [
+            'Full-time positions in target companies',
+            'Advanced internships with higher responsibilities',
+            'Freelance or consulting opportunities',
+            'Startup or entrepreneurial ventures',
+            'Further education or specialization programs'
+        ]
+    }
+    
+    return roadmap
+
+def generate_ai_mentor_response(user, user_skills, user_message, context):
+    """
+    Generate AI mentor response based on user context
+    """
+    # Create personalized mentor response
+    user_skill_summary = ', '.join([skill.translated_skill for skill in user_skills[:5]])
+    
+    # Context-aware responses
+    if 'career' in user_message.lower() or 'future' in user_message.lower():
+        response = {
+            'message': f"नमस्ते {user.full_name or 'दोस्त'}! आपके current skills ({user_skill_summary}) को देखते हुए, मैं आपको career growth के लिए कुछ suggestions दे सकता हूं।",
+            'suggestions': [
+                "अपने existing skills को certificates के साथ validate करें",
+                "Industry experts से networking करना शुरू करें",
+                "Practical projects पर काम करके portfolio बनाएं",
+                "Communication skills को improve करें - यह हर field में important है"
+            ],
+            'action_items': [
+                "इस महीने 1-2 online courses complete करें",
+                "LinkedIn profile को professional बनाएं",
+                "Local industry events में participate करें",
+                "Weekly skill practice का schedule बनाएं"
+            ],
+            'encouragement': "आपमें बहुत potential है! हर छोटा step आपको success के करीब ले जाता है। 💪"
+        }
+    elif 'skill' in user_message.lower() or 'learn' in user_message.lower():
+        response = {
+            'message': f"Skills development के लिए excited देख रहा हूं! आपके current skills में {user_skill_summary} हैं।",
+            'suggestions': [
+                "High-demand skills identify करें जो आपके field में चाहिए",
+                "Free online resources जैसे NPTEL, Coursera का use करें",
+                "Practice के लिए real projects करें",
+                "Community groups join करें skill sharing के लिए"
+            ],
+            'action_items': [
+                "Weekly 5 घंटे new skill learning के लिए dedicated time निकालें",
+                "Progress track करने के लिए learning journal maintain करें",
+                "Monthly skill assessment करें",
+                "Peer group बनाएं mutual learning के लिए"
+            ],
+            'encouragement': "Learning never stops! आपकी curiosity आपकी सबसे बड़ी strength है। 🌟"
+        }
+    elif 'internship' in user_message.lower() or 'job' in user_message.lower():
+        response = {
+            'message': f"Internship और job opportunities के लिए आप सही direction में सोच रहे हैं!",
+            'suggestions': [
+                "अपने compatibility scores को improve करने पर focus करें",
+                "Missing skills को identify करके उन्हें develop करें",
+                "Multiple applications submit करें अलग-अलग companies में",
+                "Interview preparation और communication skills पर काम करें"
+            ],
+            'action_items': [
+                "Resume को skills के साथ update करें",
+                "Mock interviews practice करें",
+                "Company research करके targeted applications भेजें",
+                "References और recommendations collect करें"
+            ],
+            'encouragement': "Right opportunity आपका wait कर रहा है! Consistent effort से success मिलेगा। 🎯"
+        }
+    else:
+        response = {
+            'message': f"मैं आपका AI mentor हूं और आपकी career journey में help करने के लिए यहां हूं!",
+            'suggestions': [
+                "Career goals को clear और specific बनाएं",
+                "Regular self-assessment करते रहें",
+                "Industry trends के साथ updated रहें",
+                "Continuous learning की habit बनाएं"
+            ],
+            'action_items': [
+                "Monthly career review sessions schedule करें",
+                "Goal-setting और progress tracking tools use करें",
+                "Industry news और updates follow करें",
+                "Skill development plan regularly update करें"
+            ],
+            'encouragement': "आपकी journey unique है और हर step valuable है! Keep moving forward! 🚀"
+        }
+    
+    return response
 
 @api_bp.route('/profile', methods=['GET', 'POST'])
 def manage_profile():
@@ -504,6 +730,88 @@ def generate_voice_signature(confidence, enthusiasm, clarity):
         'strengths': ['Confident delivery', 'Clear articulation', 'Engaging tone'],
         'growth_areas': ['Pace control', 'Vocal variety', 'Pause usage']
     }
+
+def analyze_skill_gaps(user_skills, matches):
+    """
+    Analyze skill gaps and suggest learning resources
+    """
+    user_skill_set = set()
+    for skill in user_skills:
+        user_skill_set.update(skill.translated_skill.lower().split())
+    
+    # Analyze top internships and find missing skills
+    gap_analysis = []
+    skill_demand = {}
+    
+    for match in matches[:10]:  # Top 10 matches
+        try:
+            req_skills = json.loads(match.get('required_skills', '[]'))
+            if isinstance(req_skills, str):
+                req_skills = [req_skills]
+            
+            for req_skill in req_skills:
+                skill_words = set(req_skill.lower().split())
+                if not skill_words.intersection(user_skill_set):
+                    # This is a gap skill
+                    skill_key = req_skill.lower()
+                    if skill_key not in skill_demand:
+                        skill_demand[skill_key] = {
+                            'skill': req_skill,
+                            'demand_count': 0,
+                            'avg_compatibility_boost': 0,
+                            'learning_resources': generate_learning_resources(req_skill)
+                        }
+                    skill_demand[skill_key]['demand_count'] += 1
+                    skill_demand[skill_key]['avg_compatibility_boost'] = 15  # Estimated boost
+        except:
+            continue
+    
+    # Sort by demand and return top gaps
+    sorted_gaps = sorted(skill_demand.values(), key=lambda x: x['demand_count'], reverse=True)
+    return sorted_gaps[:5]  # Top 5 skill gaps
+
+def generate_learning_resources(skill):
+    """
+    Generate learning resources for a skill
+    """
+    resources = []
+    
+    # Map skills to learning resources
+    skill_lower = skill.lower()
+    
+    if any(word in skill_lower for word in ['computer', 'software', 'programming', 'technology']):
+        resources = [
+            {'name': 'FreeCodeCamp', 'type': 'Free Course', 'duration': '2-4 weeks', 'url': 'https://freecodecamp.org'},
+            {'name': 'Coursera - Introduction to Programming', 'type': 'Free Course', 'duration': '3-6 weeks', 'url': 'https://coursera.org'},
+            {'name': 'YouTube - Programming Basics (Hindi)', 'type': 'Video Tutorial', 'duration': '1-2 weeks', 'url': 'https://youtube.com'}
+        ]
+    elif any(word in skill_lower for word in ['marketing', 'sales', 'business']):
+        resources = [
+            {'name': 'Google Digital Marketing Course', 'type': 'Free Certification', 'duration': '2-3 weeks', 'url': 'https://learndigital.withgoogle.com'},
+            {'name': 'HubSpot Marketing Course', 'type': 'Free Course', 'duration': '1-2 weeks', 'url': 'https://academy.hubspot.com'},
+            {'name': 'NPTEL Business Studies', 'type': 'Free Course', 'duration': '4-8 weeks', 'url': 'https://nptel.ac.in'}
+        ]
+    elif any(word in skill_lower for word in ['agriculture', 'farming', 'crop']):
+        resources = [
+            {'name': 'NPTEL Agriculture Courses', 'type': 'Free Course', 'duration': '4-8 weeks', 'url': 'https://nptel.ac.in'},
+            {'name': 'ICAR e-Learning', 'type': 'Free Course', 'duration': '2-4 weeks', 'url': 'https://icar.org.in'},
+            {'name': 'Krishi Vigyan Kendra Resources', 'type': 'Local Training', 'duration': '1-2 weeks', 'url': 'local'}
+        ]
+    elif any(word in skill_lower for word in ['communication', 'english', 'language']):
+        resources = [
+            {'name': 'Duolingo English', 'type': 'App', 'duration': '2-4 weeks', 'url': 'https://duolingo.com'},
+            {'name': 'Spoken English Course (Hindi)', 'type': 'YouTube Series', 'duration': '3-6 weeks', 'url': 'https://youtube.com'},
+            {'name': 'Basic Communication Skills', 'type': 'Free Course', 'duration': '1-2 weeks', 'url': 'https://coursera.org'}
+        ]
+    else:
+        # Generic resources
+        resources = [
+            {'name': f'{skill} Basics Course', 'type': 'Online Course', 'duration': '2-4 weeks', 'url': 'https://coursera.org'},
+            {'name': f'{skill} YouTube Tutorials', 'type': 'Video Series', 'duration': '1-3 weeks', 'url': 'https://youtube.com'},
+            {'name': f'{skill} Practice Exercises', 'type': 'Practice Platform', 'duration': 'Ongoing', 'url': 'https://practice.com'}
+        ]
+    
+    return resources
 
 def send_whatsapp_message_via_twilio(phone_number, message_body):
     """

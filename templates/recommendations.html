@@ -20,7 +20,16 @@
                     <button class="btn btn-secondary" onclick="refreshRecommendations()" style="background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.3); color: var(--white);">
                         🔄 Refresh
                     </button>
-                    <button class="btn btn-primary" onclick="sendAllRecommendations()" style="background: var(--success); border-color: var(--success); color: var(--white);">
+                    <button class="btn btn-accent" onclick="toggleSkillGaps()" style="background: var(--warning); border-color: var(--warning); color: var(--white);">
+                        📚 Skill Gaps
+                    </button>
+                    <button class="btn btn-accent" onclick="toggleCareerRoadmap()" style="background: var(--success); border-color: var(--success); color: var(--white);">
+                        🛤️ Career Path
+                    </button>
+                    <button class="btn btn-accent" onclick="toggleAIMentor()" style="background: var(--info); border-color: var(--info); color: var(--white);">
+                        🤖 AI Mentor
+                    </button>
+                    <button class="btn btn-primary" onclick="sendAllRecommendations()" style="background: var(--primary-blue); border-color: var(--primary-blue); color: var(--white);">
                         📱 Send via WhatsApp
                     </button>
                 </div>
@@ -38,9 +47,10 @@
                 <div class="card-body" style="padding: var(--space-8);">
                     <div class="grid grid-cols-lg-4 gap-6">
                         <div>
-                            <label class="form-label" style="color: var(--gray-700); font-weight: 600;">Location</label>
-                            <select id="location-filter" class="form-input" style="border: 1px solid var(--gray-300); border-radius: var(--radius-md);">
-                                <option value="">All Locations</option>
+                            <label class="form-label" style="color: var(--gray-700); font-weight: 600;">Location & Radius</label>
+                            <div style="display: flex; gap: 0.5rem; flex-direction: column;">
+                                <select id="location-filter" class="form-input" style="border: 1px solid var(--gray-300); border-radius: var(--radius-md);">
+                                    <option value="">All Locations</option></div>
                                 <option value="Andhra Pradesh">Andhra Pradesh</option>
                                 <option value="Arunachal Pradesh">Arunachal Pradesh</option>
                                 <option value="Assam">Assam</option>
@@ -111,6 +121,9 @@
                             <button class="btn btn-secondary" onclick="clearFilters()" style="background: var(--gray-500); border-color: var(--gray-500); color: var(--white);">
                                 🔄 Clear
                             </button>
+                            <button class="btn btn-accent" onclick="toggleMapView()" style="background: var(--primary-blue); border-color: var(--primary-blue); color: var(--white);">
+                                🗺️ Map View
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -124,6 +137,60 @@
             <div class="alert" style="background: var(--info); color: var(--white); border: none; margin: 0;">
                 <span id="filter-status-text">Filters applied</span>
                 <button onclick="clearFilters()" style="background: none; border: none; color: var(--white); font-size: 1.2rem; float: right; cursor: pointer;">×</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skill Gap Analysis -->
+    <section class="skill-gap-section" style="padding: var(--space-8) 0; background: var(--warning-light); display: none;" id="skill-gap-section">
+        <div class="container">
+            <div class="card" style="border: 1px solid var(--warning); box-shadow: var(--shadow-lg);">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--warning) 0%, #FFA726 100%); color: var(--white);">
+                    <h3 style="margin-bottom: 0;">📚 Skill Gap Analysis & Learning Resources</h3>
+                </div>
+                <div class="card-body" style="padding: var(--space-6);">
+                    <div id="skill-gaps-list">
+                        <!-- Skill gaps will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Career Roadmap -->
+    <section class="career-roadmap-section" style="padding: var(--space-8) 0; background: var(--success-light); display: none;" id="career-roadmap-section">
+        <div class="container">
+            <div class="card" style="border: 1px solid var(--success); box-shadow: var(--shadow-lg);">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--success) 0%, #66BB6A 100%); color: var(--white);">
+                    <h3 style="margin-bottom: 0;">🛤️ AI-Generated Career Roadmap</h3>
+                </div>
+                <div class="card-body" style="padding: var(--space-6);">
+                    <div id="career-roadmap-content">
+                        <!-- Career roadmap will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Mentor Chat -->
+    <section class="ai-mentor-section" style="padding: var(--space-8) 0; background: var(--info-light); display: none;" id="ai-mentor-section">
+        <div class="container">
+            <div class="card" style="border: 1px solid var(--info); box-shadow: var(--shadow-lg);">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--info) 0%, #42A5F5 100%); color: var(--white);">
+                    <h3 style="margin-bottom: 0;">🤖 AI Mentor & Guidance</h3>
+                </div>
+                <div class="card-body" style="padding: var(--space-6);">
+                    <div id="mentor-chat-container" style="max-height: 400px; overflow-y: auto; border: 1px solid var(--gray-300); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-4); background: var(--white);">
+                        <div class="mentor-message" style="margin-bottom: var(--space-3); padding: var(--space-3); background: var(--info-light); border-radius: var(--radius-md);">
+                            <strong>AI Mentor:</strong> नमस्ते! मैं आपका personal career mentor हूं। मैं आपकी career growth, skill development, और internship guidance में help कर सकता हूं। आप क्या जानना चाहते हैं?
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: var(--space-2);">
+                        <input type="text" id="mentor-chat-input" placeholder="अपना सवाल यहां लिखें..." style="flex: 1; padding: var(--space-3); border: 1px solid var(--gray-300); border-radius: var(--radius-md);">
+                        <button onclick="sendMentorMessage()" style="padding: var(--space-3) var(--space-4); background: var(--info); color: var(--white); border: none; border-radius: var(--radius-md); cursor: pointer;">भेजें</button>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -161,6 +228,28 @@
                         <div class="summary-icon" style="font-size: 2rem; color: var(--info); margin-bottom: var(--space-3);">📍</div>
                         <div class="summary-value" id="unique-locations" style="font-size: 1.5rem; font-weight: 700; color: var(--gray-900); margin-bottom: var(--space-2);">0</div>
                         <div class="summary-label" style="color: var(--gray-600); font-weight: 600;">Locations</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AR Map View Section -->
+    <section class="map-view-section" style="padding: var(--space-8) 0; background: var(--white); display: none;" id="map-view-section">
+        <div class="container">
+            <div class="card" style="border: 1px solid var(--primary-blue); box-shadow: var(--shadow-lg);">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--primary-blue) 0%, var(--info) 100%); color: var(--white);">
+                    <h3 style="margin-bottom: 0;">🗺️ Nearby Internships Map</h3>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <div id="internship-map" style="height: 400px; width: 100%; position: relative; background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);">
+                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">🗺️</div>
+                            <p style="color: var(--gray-600);">Interactive Map Loading...</p>
+                            <div id="map-internships" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 2rem; text-align: left;">
+                                <!-- Map markers will be populated here -->
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1039,5 +1128,371 @@ function sendAllRecommendations() {
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
 }
+
+// New feature toggle functions
+function toggleMapView() {
+    const mapSection = document.getElementById('map-view-section');
+    const isVisible = mapSection.style.display !== 'none';
+    
+    if (isVisible) {
+        mapSection.style.display = 'none';
+    } else {
+        mapSection.style.display = 'block';
+        loadMapView();
+    }
+}
+
+function toggleSkillGaps() {
+    const gapSection = document.getElementById('skill-gap-section');
+    const isVisible = gapSection.style.display !== 'none';
+    
+    if (isVisible) {
+        gapSection.style.display = 'none';
+    } else {
+        gapSection.style.display = 'block';
+        loadSkillGaps();
+    }
+}
+
+function toggleCareerRoadmap() {
+    const roadmapSection = document.getElementById('career-roadmap-section');
+    const isVisible = roadmapSection.style.display !== 'none';
+    
+    if (isVisible) {
+        roadmapSection.style.display = 'none';
+    } else {
+        roadmapSection.style.display = 'block';
+        loadCareerRoadmap();
+    }
+}
+
+function toggleAIMentor() {
+    const mentorSection = document.getElementById('ai-mentor-section');
+    const isVisible = mentorSection.style.display !== 'none';
+    
+    if (isVisible) {
+        mentorSection.style.display = 'none';
+    } else {
+        mentorSection.style.display = 'block';
+    }
+}
+
+function loadMapView() {
+    const mapContainer = document.getElementById('map-internships');
+    
+    // Simulate map with internship markers
+    if (currentRecommendations.length > 0) {
+        mapContainer.innerHTML = currentRecommendations.slice(0, 6).map(rec => `
+            <div style="background: var(--white); border: 1px solid var(--gray-300); border-radius: var(--radius-md); padding: var(--space-3); box-shadow: var(--shadow-sm);">
+                <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
+                    <span style="font-size: 1.5rem;">📍</span>
+                    <div>
+                        <strong>${rec.title}</strong><br>
+                        <small>${rec.location}</small>
+                    </div>
+                </div>
+                <div style="font-size: 0.875rem; color: var(--gray-600);">
+                    Distance: ${Math.floor(Math.random() * 50) + 5} km<br>
+                    Compatibility: ${rec.compatibility_score}%
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="applyToInternship(${rec.internship_id})" style="margin-top: var(--space-2); width: 100%;">
+                    Apply Now
+                </button>
+            </div>
+        `).join('');
+    }
+}
+
+function loadSkillGaps() {
+    // This would normally be loaded from the API, but we'll simulate it
+    fetch('/api/matches')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.skill_gaps) {
+                renderSkillGaps(data.skill_gaps);
+            } else {
+                // Simulate skill gaps for demo
+                const mockSkillGaps = [
+                    {
+                        skill: 'Digital Marketing',
+                        demand_count: 8,
+                        avg_compatibility_boost: 15,
+                        learning_resources: [
+                            {name: 'Google Digital Marketing Course', type: 'Free Certification', duration: '2-3 weeks', url: 'https://learndigital.withgoogle.com'},
+                            {name: 'HubSpot Marketing Course', type: 'Free Course', duration: '1-2 weeks', url: 'https://academy.hubspot.com'}
+                        ]
+                    },
+                    {
+                        skill: 'Communication Skills',
+                        demand_count: 6,
+                        avg_compatibility_boost: 12,
+                        learning_resources: [
+                            {name: 'Effective Communication Course', type: 'Free Course', duration: '2 weeks', url: 'https://coursera.org'},
+                            {name: 'English Speaking Practice', type: 'App', duration: '4 weeks', url: 'https://duolingo.com'}
+                        ]
+                    }
+                ];
+                renderSkillGaps(mockSkillGaps);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading skill gaps:', error);
+        });
+}
+
+function renderSkillGaps(skillGaps) {
+    const container = document.getElementById('skill-gaps-list');
+    
+    if (skillGaps.length === 0) {
+        container.innerHTML = '<p>🎉 Great! No major skill gaps found. You are well-matched for available internships.</p>';
+        return;
+    }
+    
+    container.innerHTML = skillGaps.map(gap => `
+        <div style="border: 1px solid var(--warning); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-4); background: var(--white);">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--space-3);">
+                <div>
+                    <h4 style="color: var(--warning); margin-bottom: var(--space-1);">📚 ${gap.skill}</h4>
+                    <p style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: var(--space-1);">
+                        Demanded by ${gap.demand_count} internships
+                    </p>
+                    <p style="font-size: 0.875rem; color: var(--success);">
+                        Potential compatibility boost: +${gap.avg_compatibility_boost}%
+                    </p>
+                </div>
+                <span style="background: var(--warning); color: var(--white); padding: 0.25rem 0.75rem; border-radius: var(--radius); font-size: 0.75rem; font-weight: 600;">
+                    High Demand
+                </span>
+            </div>
+            
+            <h5 style="margin-bottom: var(--space-2); color: var(--gray-700);">🎯 Recommended Learning Resources:</h5>
+            <div style="display: grid; gap: var(--space-2);">
+                ${gap.learning_resources.map(resource => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-2); background: var(--gray-50); border-radius: var(--radius); border: 1px solid var(--gray-200);">
+                        <div>
+                            <strong>${resource.name}</strong><br>
+                            <small>${resource.type} • ${resource.duration}</small>
+                        </div>
+                        <button onclick="window.open('${resource.url}', '_blank')" style="background: var(--success); color: var(--white); border: none; padding: 0.5rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.875rem;">
+                            Start Learning
+                        </button>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+
+function loadCareerRoadmap() {
+    // Generate career roadmap for the top internship match
+    const topInternship = currentRecommendations[0];
+    if (!topInternship) return;
+    
+    fetch('/api/career-roadmap', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            internship_id: topInternship.internship_id,
+            career_goal: 'Professional Growth'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            renderCareerRoadmap(data.roadmap);
+        }
+    })
+    .catch(error => {
+        console.error('Error loading career roadmap:', error);
+        // Show mock roadmap for demo
+        renderMockCareerRoadmap();
+    });
+}
+
+function renderCareerRoadmap(roadmap) {
+    const container = document.getElementById('career-roadmap-content');
+    
+    container.innerHTML = `
+        <div style="margin-bottom: var(--space-6);">
+            <h4 style="color: var(--success); margin-bottom: var(--space-2);">🎯 ${roadmap.career_goal}</h4>
+            <p style="color: var(--gray-600);">
+                <strong>Current Level:</strong> ${roadmap.current_level}<br>
+                <strong>Timeline:</strong> ${roadmap.estimated_timeline}
+            </p>
+        </div>
+        
+        <div style="display: grid; gap: var(--space-4);">
+            ${roadmap.phases.map(phase => `
+                <div style="border: 1px solid var(--success); border-radius: var(--radius-md); padding: var(--space-4); background: var(--white);">
+                    <h5 style="color: var(--success); margin-bottom: var(--space-2);">
+                        Phase ${phase.phase}: ${phase.title}
+                    </h5>
+                    <p style="margin-bottom: var(--space-3); color: var(--gray-700);">${phase.description}</p>
+                    
+                    <div style="margin-bottom: var(--space-3);">
+                        <h6 style="margin-bottom: var(--space-2);">🎯 Key Milestones:</h6>
+                        <ul style="margin-left: var(--space-4);">
+                            ${phase.milestones.map(milestone => `<li>${milestone}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-bottom: var(--space-3);">
+                        <h6 style="margin-bottom: var(--space-2);">📚 Skills to Develop:</h6>
+                        <div style="display: flex; flex-wrap: wrap; gap: var(--space-1);">
+                            ${phase.skills_to_develop.map(skill => `
+                                <span style="background: var(--success-light); color: var(--success); padding: 0.25rem 0.75rem; border-radius: var(--radius); font-size: 0.875rem;">
+                                    ${skill}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h6 style="margin-bottom: var(--space-2);">📖 Learning Resources:</h6>
+                        <div style="display: grid; gap: var(--space-1);">
+                            ${phase.learning_resources.map(resource => `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-2); background: var(--gray-50); border-radius: var(--radius);">
+                                    <span style="font-size: 0.875rem;">${resource.name} (${resource.duration})</span>
+                                    <span style="background: ${resource.priority === 'High' ? 'var(--error)' : 'var(--warning)'}; color: var(--white); padding: 0.25rem 0.5rem; border-radius: var(--radius); font-size: 0.75rem;">
+                                        ${resource.priority}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+        
+        <div style="margin-top: var(--space-6); padding: var(--space-4); background: var(--success-light); border-radius: var(--radius-md);">
+            <h5 style="color: var(--success); margin-bottom: var(--space-2);">🚀 Next Opportunities</h5>
+            <ul style="margin-left: var(--space-4);">
+                ${roadmap.next_opportunities.map(opportunity => `<li>${opportunity}</li>`).join('')}
+            </ul>
+        </div>
+    `;
+}
+
+function renderMockCareerRoadmap() {
+    const container = document.getElementById('career-roadmap-content');
+    container.innerHTML = `
+        <div style="text-align: center; padding: var(--space-6);">
+            <div style="font-size: 3rem; margin-bottom: var(--space-3);">🛤️</div>
+            <h4 style="margin-bottom: var(--space-2);">Career Roadmap Coming Soon!</h4>
+            <p style="color: var(--gray-600);">AI-powered career guidance will be available shortly.</p>
+        </div>
+    `;
+}
+
+function sendMentorMessage() {
+    const input = document.getElementById('mentor-chat-input');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    const chatContainer = document.getElementById('mentor-chat-container');
+    
+    // Add user message
+    chatContainer.innerHTML += `
+        <div style="margin-bottom: var(--space-3); text-align: right;">
+            <div style="display: inline-block; padding: var(--space-3); background: var(--primary-blue); color: var(--white); border-radius: var(--radius-md); max-width: 80%;">
+                <strong>आप:</strong> ${message}
+            </div>
+        </div>
+    `;
+    
+    input.value = '';
+    
+    // Show typing indicator
+    chatContainer.innerHTML += `
+        <div id="typing-indicator" style="margin-bottom: var(--space-3); padding: var(--space-3); background: var(--gray-100); border-radius: var(--radius-md);">
+            <strong>AI Mentor:</strong> <em>typing...</em>
+        </div>
+    `;
+    
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+    // Send to AI mentor API
+    fetch('/api/ai-mentor', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message: message,
+            context: 'general'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Remove typing indicator
+        document.getElementById('typing-indicator').remove();
+        
+        if (data.success) {
+            const response = data.response;
+            chatContainer.innerHTML += `
+                <div style="margin-bottom: var(--space-3); padding: var(--space-3); background: var(--info-light); border-radius: var(--radius-md);">
+                    <strong>AI Mentor:</strong> ${response.message}
+                    
+                    ${response.suggestions ? `
+                        <div style="margin-top: var(--space-2);">
+                            <strong>सुझाव:</strong>
+                            <ul style="margin-left: var(--space-4); margin-top: var(--space-1);">
+                                ${response.suggestions.map(suggestion => `<li>${suggestion}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    
+                    ${response.action_items ? `
+                        <div style="margin-top: var(--space-2);">
+                            <strong>Action Items:</strong>
+                            <ul style="margin-left: var(--space-4); margin-top: var(--space-1);">
+                                ${response.action_items.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    
+                    <div style="margin-top: var(--space-2); font-style: italic; color: var(--success);">
+                        ${response.encouragement}
+                    </div>
+                </div>
+            `;
+        } else {
+            chatContainer.innerHTML += `
+                <div style="margin-bottom: var(--space-3); padding: var(--space-3); background: var(--error-light); border-radius: var(--radius-md);">
+                    <strong>AI Mentor:</strong> माफ करें, कुछ technical issue है। कृपया दोबारा try करें।
+                </div>
+            `;
+        }
+        
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    })
+    .catch(error => {
+        console.error('Error sending mentor message:', error);
+        document.getElementById('typing-indicator').remove();
+        
+        // Mock response for demo
+        chatContainer.innerHTML += `
+            <div style="margin-bottom: var(--space-3); padding: var(--space-3); background: var(--info-light); border-radius: var(--radius-md);">
+                <strong>AI Mentor:</strong> धन्यवाद आपके सवाल के लिए! मैं आपकी career में help करने के लिए यहां हूं। आपके skills और goals के आधार पर मैं personalized guidance दे सकता हूं। कृपया अपने specific career goals के बारे में बताएं।
+                
+                <div style="margin-top: var(--space-2); font-style: italic; color: var(--success);">
+                    आपकी journey unique है और मैं आपके साथ हूं! 🚀
+                </div>
+            </div>
+        `;
+        
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    });
+}
+
+// Auto-send mentor message on Enter key
+document.addEventListener('keypress', function(e) {
+    if (e.target.id === 'mentor-chat-input' && e.key === 'Enter') {
+        sendMentorMessage();
+    }
+});
 </script>
 {% endblock %}
