@@ -169,6 +169,13 @@ a:hover {
   text-decoration: none;
 }
 
+.logo-text {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--primary-blue);
+  margin: 0;
+}
+
 .logo-image {
   height: 2.5rem;
   width: auto;
