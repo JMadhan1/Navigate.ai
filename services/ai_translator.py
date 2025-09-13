@@ -1,13 +1,57 @@
 import os
 import json
 from openai import OpenAI
+import logging
 
-# Using OpenRouter as an alternative to OpenAI - fully compatible API
-OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
-openai = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=OPENROUTER_API_KEY,
-)
+logger = logging.getLogger(__name__)
+
+# Fallback translations for common categories
+FALLBACK_TRANSLATIONS = {
+    'Professional Development': {
+        'hi': 'व्यावसायिक विकास',
+        'te': 'వృత్తి అభివృద్ధి',
+        'ta': 'தொழில்முறை மேம்பாடு'
+    },
+    'Technology': {
+        'hi': 'प्रौद्योगिकी',
+        'te': 'టెక్నాలజీ',
+        'ta': 'தொழில்நுட்பம்'
+    },
+    # Add more fallback translations as needed
+}
+
+def get_fallback_translation(text, target_language):
+    """Get fallback translation if available"""
+    if text in FALLBACK_TRANSLATIONS:
+        return FALLBACK_TRANSLATIONS[text].get(target_language, text)
+    return text
+
+try:
+    openai = OpenAI(
+        base_url=os.getenv('OPENAI_API_BASE', "https://openrouter.ai/api/v1"),
+        api_key=os.getenv('OPENROUTER_API_KEY') or os.getenv('OPENAI_API_KEY'),
+    )
+except Exception as e:
+    logger.error(f"Failed to initialize OpenAI client: {e}")
+
+def translate_text(text, target_language):
+    """Translate text with fallback"""
+    try:
+        # Try OpenAI translation first
+        if openai:
+            response = openai.chat.completions.create(
+                model="openai/gpt-3.5-turbo",
+                messages=[
+                    {"role": "system", "content": f"Translate the following text to {target_language}:"},
+                    {"role": "user", "content": text}
+                ]
+            )
+            return response.choices[0].message.content
+    except Exception as e:
+        logger.warning(f"OpenAI translation failed: {e}")
+    
+    # Use fallback translation
+    return get_fallback_translation(text, target_language)
 
 def translate_skills(text, language='en'):
     """

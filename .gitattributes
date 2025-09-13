@@ -1,0 +1,17 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Python files
+*.py text diff=python
+
+# Web files
+*.html text diff=html
+*.css text diff=css
+*.js text
+*.json text
+
+# Config files
+*.toml text
+*.lock text
+.replit text
+requirements.txt text

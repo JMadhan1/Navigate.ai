@@ -10,14 +10,14 @@ class User(db.Model):
     preferred_language = Column(String(10), default='en')
     location = Column(String(100))
     # Additional profile fields
-    full_name = Column(String(120))
+    full_name = Column(String(100))
     phone = Column(String(20))
     state = Column(String(50))
     district = Column(String(50))
     age = Column(Integer)
-    education_level = Column(String(30))
-    experience_years = Column(Integer, default=0)
-    preferred_internship_radius = Column(String(20), default='state')  # city, district, state, nearby, anywhere
+    education_level = Column(String(50))
+    experience_years = Column(Float)
+    preferred_internship_radius = Column(Integer, default=50)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 class UserSkill(db.Model):
@@ -36,11 +36,12 @@ class Internship(db.Model):
     company = Column(String(100), nullable=False)
     description = Column(Text)
     required_skills = Column(Text)  # JSON string
-    location = Column(String(100))
+    location = Column(String(100), index=True)  # Add index for better query performance
     duration_months = Column(Integer)
     stipend = Column(Float)
     category = Column(String(50))  # Added category field
     is_active = Column(Boolean, default=True)
+    recommended = Column(Boolean, default=False)  # New recommended field
     created_at = Column(DateTime, default=datetime.utcnow)
 
 class SkillMatch(db.Model):

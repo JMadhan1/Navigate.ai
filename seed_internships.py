@@ -1,7 +1,15 @@
-
 from app import app, db
 from models import Internship
 import json
+import logging
+
+logger = logging.getLogger(__name__)
+
+def standardize_location(location):
+    """Standardize location names to ensure consistent case and format"""
+    standardized = location.strip().title()
+    logger.debug(f"Standardizing location: {location} -> {standardized}")
+    return standardized
 
 def seed_comprehensive_internships():
     """
@@ -190,6 +198,40 @@ def seed_comprehensive_internships():
                 'duration_months': 4,
                 'stipend': 7000
             }
+        ],
+        'Professional Development': [
+            {
+                'title': 'Leadership Development Trainee',
+                'company': 'Professional Growth Institute',
+                'description': 'Comprehensive training in leadership skills, team management, and professional growth strategies.',
+                'required_skills': '["leadership", "communication", "management", "problem-solving"]',
+                'duration_months': 4,
+                'stipend': 12000
+            },
+            {
+                'title': 'Corporate Skills Intern',
+                'company': 'Business Excellence Academy',
+                'description': 'Learn essential corporate skills including business communication, project management, and workplace ethics.',
+                'required_skills': '["business communication", "project management", "time management", "teamwork"]',
+                'duration_months': 3,
+                'stipend': 10000
+            },
+            {
+                'title': 'Professional Career Coach Assistant',
+                'company': 'CareerPath Consultants',
+                'description': 'Support career counseling sessions, resume building workshops, and professional development programs.',
+                'required_skills': '["career counseling", "mentoring", "communication", "organizational skills"]',
+                'duration_months': 5,
+                'stipend': 11000
+            },
+            {
+                'title': 'Soft Skills Training Associate',
+                'company': 'SkillBridge Solutions',
+                'description': 'Assist in conducting soft skills training programs, personality development workshops, and communication courses.',
+                'required_skills': '["training", "public speaking", "interpersonal skills", "facilitation"]',
+                'duration_months': 4,
+                'stipend': 9500
+            }
         ]
     }
     
@@ -199,22 +241,28 @@ def seed_comprehensive_internships():
             Internship.query.delete()
             
             internship_count = 0
+            locations_added = set()
             
             # Create internships for each state and category
             for state in states:
+                standardized_state = standardize_location(state)
+                locations_added.add(standardized_state)
                 for category, templates in internship_templates.items():
                     for template in templates:
                         # Create 1-2 internships per template per state
                         for i in range(2):
+                            # Mark internships with higher stipends as recommended
+                            is_recommended = template['stipend'] >= 10000
                             internship = Internship(
                                 title=template['title'] + (f" - {i+1}" if i > 0 else ""),
-                                company=template['company'] + f" ({state})",
+                                company=template['company'] + f" ({standardized_state})",
                                 description=template['description'],
                                 required_skills=template['required_skills'],
-                                location=state,
+                                location=standardized_state,  # Use standardized location
                                 duration_months=template['duration_months'],
                                 stipend=template['stipend'] + (i * 500),  # Slight variation in stipend
                                 category=category,
+                                recommended=is_recommended,
                                 is_active=True
                             )
                             db.session.add(internship)
@@ -270,6 +318,13 @@ def seed_comprehensive_internships():
                 internship_count += 1
             
             db.session.commit()
+            
+            # Debug: Print all locations in database
+            all_locations = db.session.query(Internship.location.distinct()).all()
+            logger.info(f"Locations in database: {[loc[0] for loc in all_locations]}")
+            logger.info(f"Total unique locations: {len(locations_added)}")
+            logger.info(f"Locations added: {sorted(locations_added)}")
+            
             print(f"Successfully seeded {internship_count} internships across all states and categories!")
             
             # Print summary

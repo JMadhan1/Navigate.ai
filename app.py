@@ -5,9 +5,17 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.middleware.proxy_fix import ProxyFix
 from flask_cors import CORS
+from dotenv import load_dotenv
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
+
+# Load environment variables from .env file
+load_dotenv()
+
+# Set development defaults
+if not os.getenv('FLASK_ENV'):
+    os.environ['FLASK_ENV'] = 'development'
 
 class Base(DeclarativeBase):
     pass
@@ -17,20 +25,23 @@ db = SQLAlchemy(model_class=Base)
 # Create the app
 app = Flask(__name__)
 
-# Enforce strong session secret in production
-if not os.environ.get("DEBUG", "false").lower() == "true":
-    if not os.environ.get("SESSION_SECRET"):
-        raise RuntimeError("SESSION_SECRET environment variable must be set in production mode")
-    app.secret_key = os.environ["SESSION_SECRET"]
-else:
-    app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key-for-development-only")
+# Configure app with defaults
+app.config.update(
+    SECRET_KEY=os.getenv('SESSION_SECRET', 'dev_secret_key_do_not_use_in_production'),
+    DEBUG=os.getenv('FLASK_ENV') == 'development',
+    ENV=os.getenv('FLASK_ENV')
+)
+
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 
 # Enable CORS with appropriate configuration
 CORS(app, origins=["*"] if os.environ.get("DEBUG", "false").lower() == "true" else [])
 
 # Configure the database
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///instance/skillbridge.db")
+basedir = os.path.abspath(os.path.dirname(__file__))
+database_path = os.path.join(basedir, 'database', 'navigate.db')
+os.makedirs(os.path.dirname(database_path), exist_ok=True)
+app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{database_path}'
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
@@ -43,10 +54,12 @@ db.init_app(app)
 from routes.auth import auth_bp
 from routes.skills import skills_bp
 from routes.api import api_bp
+from routes.internships import internships_bp  # Add this line
 
 app.register_blueprint(auth_bp, url_prefix='/auth')
 app.register_blueprint(skills_bp, url_prefix='/skills')
 app.register_blueprint(api_bp, url_prefix='/api')
+app.register_blueprint(internships_bp, url_prefix='/api')  # Add this line
 
 with app.app_context():
     # Import models to ensure tables are created
@@ -90,4 +103,15 @@ def debug():
         'template_folder': app.template_folder,
         'has_session': 'user_id' in session
     }
+
+# Add serverless handler
+app.debug = False
+
+# Simplify the main run block
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=int(os.getenv('PORT', 8000)))
+
+# Add WSGI handler for Vercel
+def handler(request):
+    return app(request)
 
