@@ -39,6 +39,7 @@ class Internship(db.Model):
     location = Column(String(100))
     duration_months = Column(Integer)
     stipend = Column(Float)
+    category = Column(String(50))  # Added category field
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 

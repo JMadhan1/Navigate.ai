@@ -44,7 +44,7 @@ def get_matches():
         for match in matches:
             internship = Internship.query.get(match['internship_id'])
             if internship:
-                match['category'] = internship.category
+                match['category'] = getattr(internship, 'category', None) or 'General'
                 match['stipend'] = internship.stipend
 
             existing_match = SkillMatch.query.filter_by(
