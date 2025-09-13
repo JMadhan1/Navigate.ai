@@ -35,8 +35,10 @@ def translate_skills(text, language='en'):
         - "सब्जी बेचता हूं" → "Sales & Customer Relationship Management"
         """
 
+        # the newest OpenAI model is "gpt-5" which was released August 7, 2025.
+        # do not change this unless explicitly requested by the user
         response = openai.chat.completions.create(
-            model="openai/gpt-4",
+            model="gpt-5",
             messages=[
                 {"role": "system", "content": "You are a professional skill translator specializing in converting traditional skills to corporate language."},
                 {"role": "user", "content": prompt}
@@ -89,8 +91,10 @@ def extract_skills_from_text(text, language='en'):
         }}
         """
 
+        # the newest OpenAI model is "gpt-5" which was released August 7, 2025.
+        # do not change this unless explicitly requested by the user
         response = openai.chat.completions.create(
-            model="openai/gpt-4",
+            model="gpt-5",
             messages=[
                 {"role": "user", "content": prompt}
             ],
