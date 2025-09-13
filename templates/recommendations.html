@@ -880,10 +880,9 @@ function refreshRecommendations() {
 }
 
 function applyToInternship(internshipId) {
-    // Open application modal or redirect to PM Internship Scheme
-    if (window.skillBridgeApp) {
-        window.skillBridgeApp.applyToInternship(internshipId);
-    }
+    // Redirect to PM Internship Scheme portal
+    console.log('Redirecting to PM Internship portal for internship:', internshipId);
+    window.open('https://pminternship.mca.gov.in/login/', '_blank');
 }
 
 function viewInternshipDetails(internshipId) {

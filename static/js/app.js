@@ -745,13 +745,11 @@ class NavigateAIApp {
     }
 
     async applyToInternship(internshipId) {
-        // In a real application, this would redirect to PM Internship Scheme portal
+        // Redirect to PM Internship Scheme portal
         this.showAlert('Redirecting to PM Internship Scheme portal...', 'info');
-
-        setTimeout(() => {
-            // Simulate redirection
-            this.showAlert('Application initiated successfully! You will be contacted soon.', 'success');
-        }, 2000);
+        
+        // Open in new tab
+        window.open('https://pminternship.mca.gov.in/login/', '_blank');
     }
 
     async sendWhatsAppRecommendations() {
